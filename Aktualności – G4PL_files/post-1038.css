@@ -1,0 +1,34 @@
+.elementor-1038 .elementor-element.elementor-element-fa8268b{--display:flex;--flex-direction:column;--container-widget-width:100%;--container-widget-height:initial;--container-widget-flex-grow:0;--container-widget-align-self:initial;--flex-wrap-mobile:wrap;--gap:0100px 0px;--row-gap:0100px;--column-gap:0px;--margin-top:-100px;--margin-bottom:0px;--margin-left:0px;--margin-right:0px;--padding-top:0px;--padding-bottom:064px;--padding-left:0px;--padding-right:0px;}.elementor-1038 .elementor-element.elementor-element-fa8268b:not(.elementor-motion-effects-element-type-background), .elementor-1038 .elementor-element.elementor-element-fa8268b > .elementor-motion-effects-container > .elementor-motion-effects-layer{background-color:var( --e-global-color-c1b7efe );}.elementor-1038 .elementor-element.elementor-element-fa8268b.e-con{--flex-grow:0;--flex-shrink:0;}.elementor-1038 .elementor-element.elementor-element-912bb54{--display:flex;--min-height:0px;--gap:012px 0px;--row-gap:012px;--column-gap:0px;--margin-top:0154px;--margin-bottom:0px;--margin-left:0px;--margin-right:0px;--padding-top:0px;--padding-bottom:0px;--padding-left:0px;--padding-right:0px;--z-index:999;}.elementor-widget-heading .elementor-heading-title{font-family:var( --e-global-typography-primary-font-family ), Sans-serif;font-weight:var( --e-global-typography-primary-font-weight );color:var( --e-global-color-primary );}.elementor-1038 .elementor-element.elementor-element-07f6d6e > .elementor-widget-container{margin:0px 0px 0px 0px;padding:0px 0px 0px 0px;}.elementor-1038 .elementor-element.elementor-element-07f6d6e .elementor-heading-title{font-family:"Supreme", Sans-serif;font-size:36px;font-weight:700;line-height:48px;color:var( --e-global-color-0caf5b3 );}.elementor-1038 .elementor-element.elementor-element-f649821{--display:flex;--gap:012px 0px;--row-gap:012px;--column-gap:0px;--margin-top:0px;--margin-bottom:0px;--margin-left:0px;--margin-right:0px;--padding-top:0px;--padding-bottom:0px;--padding-left:0px;--padding-right:0px;--z-index:999;}.elementor-widget-loop-grid .elementor-button{background-color:var( --e-global-color-accent );font-family:var( --e-global-typography-accent-font-family ), Sans-serif;font-weight:var( --e-global-typography-accent-font-weight );}.elementor-widget-loop-grid .elementor-pagination{font-family:var( --e-global-typography-secondary-font-family ), Sans-serif;font-weight:var( --e-global-typography-secondary-font-weight );}.elementor-widget-loop-grid .e-load-more-message{font-family:var( --e-global-typography-secondary-font-family ), Sans-serif;font-weight:var( --e-global-typography-secondary-font-weight );}.elementor-1038 .elementor-element.elementor-element-3a9196a{--grid-columns:2;}@media(max-width:1024px){.elementor-1038 .elementor-element.elementor-element-fa8268b{--gap:0px 0px;--row-gap:0px;--column-gap:0px;--padding-top:076px;--padding-bottom:0px;--padding-left:0px;--padding-right:0px;}.elementor-1038 .elementor-element.elementor-element-912bb54{--padding-top:096px;--padding-bottom:090px;--padding-left:048px;--padding-right:048px;}.elementor-1038 .elementor-element.elementor-element-f649821{--padding-top:0px;--padding-bottom:090px;--padding-left:048px;--padding-right:048px;}.elementor-1038 .elementor-element.elementor-element-3a9196a{--grid-columns:2;}}@media(min-width:768px){.elementor-1038 .elementor-element.elementor-element-fa8268b{--width:100%;}.elementor-1038 .elementor-element.elementor-element-912bb54{--content-width:1284px;}.elementor-1038 .elementor-element.elementor-element-f649821{--content-width:1284px;}}@media(max-width:767px){.elementor-1038 .elementor-element.elementor-element-fa8268b{--width:100%;--margin-top:0px;--margin-bottom:0px;--margin-left:0px;--margin-right:0px;--padding-top:0px;--padding-bottom:0px;--padding-left:0px;--padding-right:0px;}.elementor-1038 .elementor-element.elementor-element-912bb54{--gap:0px 0px;--row-gap:0px;--column-gap:0px;--padding-top:62px;--padding-bottom:48px;--padding-left:24px;--padding-right:24px;}.elementor-1038 .elementor-element.elementor-element-07f6d6e .elementor-heading-title{font-size:36px;line-height:48px;}.elementor-1038 .elementor-element.elementor-element-f649821{--gap:0px 0px;--row-gap:0px;--column-gap:0px;--padding-top:62px;--padding-bottom:48px;--padding-left:24px;--padding-right:24px;}.elementor-1038 .elementor-element.elementor-element-3a9196a{--grid-columns:1;}}/* Start Custom Fonts CSS */@font-face {
+	font-family: 'Supreme';
+	font-style: normal;
+	font-weight: bold;
+	font-display: auto;
+	src: url('https://genomikadlapolski.pl/wp-content/uploads/2026/01/Supreme-Bold.eot');
+	src: url('https://genomikadlapolski.pl/wp-content/uploads/2026/01/Supreme-Bold.eot?#iefix') format('embedded-opentype'),
+		url('https://genomikadlapolski.pl/wp-content/uploads/2026/01/Supreme-Bold.woff2') format('woff2'),
+		url('https://genomikadlapolski.pl/wp-content/uploads/2026/01/Supreme-Bold.woff') format('woff'),
+		url('https://genomikadlapolski.pl/wp-content/uploads/2026/01/Supreme-Bold.ttf') format('truetype');
+}
+@font-face {
+	font-family: 'Supreme';
+	font-style: normal;
+	font-weight: 500;
+	font-display: auto;
+	src: url('https://genomikadlapolski.pl/wp-content/uploads/2026/01/Supreme-Medium.eot');
+	src: url('https://genomikadlapolski.pl/wp-content/uploads/2026/01/Supreme-Medium.eot?#iefix') format('embedded-opentype'),
+		url('https://genomikadlapolski.pl/wp-content/uploads/2026/01/Supreme-Medium.woff2') format('woff2'),
+		url('https://genomikadlapolski.pl/wp-content/uploads/2026/01/Supreme-Medium.woff') format('woff'),
+		url('https://genomikadlapolski.pl/wp-content/uploads/2026/01/Supreme-Medium.ttf') format('truetype');
+}
+@font-face {
+	font-family: 'Supreme';
+	font-style: normal;
+	font-weight: 400;
+	font-display: auto;
+	src: url('https://genomikadlapolski.pl/wp-content/uploads/2026/01/Supreme-Regular.eot');
+	src: url('https://genomikadlapolski.pl/wp-content/uploads/2026/01/Supreme-Regular.eot?#iefix') format('embedded-opentype'),
+		url('https://genomikadlapolski.pl/wp-content/uploads/2026/01/Supreme-Regular.woff2') format('woff2'),
+		url('https://genomikadlapolski.pl/wp-content/uploads/2026/01/Supreme-Regular.woff') format('woff'),
+		url('https://genomikadlapolski.pl/wp-content/uploads/2026/01/Supreme-Regular.ttf') format('truetype');
+}
+/* End Custom Fonts CSS */
