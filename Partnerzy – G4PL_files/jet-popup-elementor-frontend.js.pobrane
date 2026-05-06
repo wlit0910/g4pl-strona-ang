@@ -66,11 +66,14 @@
 				switch( openEvent ) {
 					case 'click-self':
 						$scope.addClass( 'jet-popup-cursor-pointer' );
+						if ( window.JetPopupFrontend && window.JetPopupFrontend.makeTriggerAccessible ) {
+							window.JetPopupFrontend.makeTriggerAccessible( $scope, popupData.popupId );
+						}
 
 						$scope.on( 'click.JetPopup', function( event ) {
 							event.preventDefault();
 
-							var $target    = $( this ),
+							var $target    = $( event.currentTarget ),
 								eventPopupData = JetPopupElementorFrontend.getLoopItemPopupData( popupData, $target, $scope );
 
 							if ( elementor.hooks ) {
@@ -121,6 +124,9 @@
 
 						if ( '' !== customSelector ) {
 							$( customSelector ).addClass( 'jet-popup-cursor-pointer' );
+							if ( window.JetPopupFrontend && window.JetPopupFrontend.makeTriggerAccessible ) {
+								window.JetPopupFrontend.makeTriggerAccessible( $( customSelector ), popupData.popupId );
+							}
 
 							$scope.on( 'click.JetPopup', customSelector, function( event ) {
 								event.preventDefault();

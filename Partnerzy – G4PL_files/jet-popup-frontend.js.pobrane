@@ -115,6 +115,7 @@
 				switch( triggerType ) {
 					case 'click-self':
 						$this.addClass( 'jet-popup-cursor-pointer' );
+						JetPopupFrontend.makeTriggerAccessible( $this, popupData.popupId );
 
 						$this.on( 'click.JetPopup', function( event ) {
 							event.preventDefault();
@@ -122,7 +123,7 @@
 							$( window ).trigger( {
 								type: 'jet-popup-open-trigger',
 								popupData: popupData,
-								triggeredBy: $this,
+								triggeredBy: $( event.currentTarget ),
 							} );
 
 							return false;
@@ -132,6 +133,7 @@
 
 						if ( '' !== clickedCustomClass ) {
 							$this.find( clickedCustomClass ).addClass( 'jet-popup-cursor-pointer' );
+							JetPopupFrontend.makeTriggerAccessible( $this.find( clickedCustomClass ), popupData.popupId );
 
 							$this.on( 'click.JetPopup', clickedCustomClass, function( event ) {
 								event.preventDefault();
@@ -139,7 +141,7 @@
 								$( window ).trigger( {
 									type: 'jet-popup-open-trigger',
 									popupData: popupData,
-									triggeredBy: $this,
+									triggeredBy: $( event.currentTarget ),
 								} );
 
 								return false;
@@ -329,6 +331,59 @@
 			}
 		},
 
+		isNativeInteractiveElement: function( element ) {
+			if ( ! element || ! element.tagName ) {
+				return false;
+			}
+
+			const tagName = element.tagName.toLowerCase();
+
+			return -1 !== [ 'a', 'button', 'input', 'select', 'textarea', 'option', 'summary' ].indexOf( tagName );
+		},
+
+		makeTriggerAccessible: function( $elements, popupId ) {
+			if ( ! $elements || ! $elements.length ) {
+				return;
+			}
+
+			$elements.each( function() {
+				const $element = $( this );
+
+				if ( popupId ) {
+					$element.attr( {
+						'aria-haspopup': 'dialog',
+						'aria-controls': popupId,
+						'aria-expanded': 'false',
+					} );
+				}
+
+				if ( JetPopupFrontend.isNativeInteractiveElement( this ) ) {
+					return;
+				}
+
+				if ( ! $element.is( '[role]' ) ) {
+					$element.attr( 'role', 'button' );
+				}
+
+				if ( ! $element.is( '[tabindex]' ) ) {
+					$element.attr( 'tabindex', '0' );
+				}
+			} );
+
+			$elements.off( 'keydown.jetPopupA11yTrigger' ).on( 'keydown.jetPopupA11yTrigger', function( event ) {
+				const key = event.key || '';
+
+				if ( JetPopupFrontend.isNativeInteractiveElement( event.currentTarget ) ) {
+					return;
+				}
+
+				if ( 'Enter' === key || ' ' === key || 'Spacebar' === key || 13 === event.keyCode || 32 === event.keyCode ) {
+					event.preventDefault();
+					$( this ).trigger( 'click' );
+				}
+			} );
+		},
+
 		loadScriptAsync: function( script, uri ) {
 
 			if ( JetPopupFrontend.addedScripts.hasOwnProperty( script ) ) {
@@ -444,7 +499,251 @@
 			isAnimation            = false,
 			isOpen                 = false,
 			ajaxGetContentHanler   = null,
-			ajaxContentLoaded      = false;
+			ajaxContentLoaded      = false,
+			focusedBeforeOpen      = null,
+			$lastTrigger           = $();
+
+		self.getAccessibilityConfig = function() {
+			return window.jetPopupData && window.jetPopupData.accessibility ? window.jetPopupData.accessibility : {};
+		};
+
+		self.getPopupLabel = function() {
+			return self.getAccessibilityConfig().popupLabel || 'Popup dialog';
+		};
+
+		self.getCloseButtonLabel = function() {
+			return self.getAccessibilityConfig().closeButtonLabel || 'Close popup';
+		};
+
+		self.isFocusableElement = function( element ) {
+			let $element = $( element ),
+				tabIndex = $element.attr( 'tabindex' );
+
+			if ( ! element || ! $element.length ) {
+				return false;
+			}
+
+			if ( $element.is( '[disabled], [hidden], [aria-hidden="true"]' ) || $element.hasClass( 'elementor-hidden' ) ) {
+				return false;
+			}
+
+			if ( undefined !== tabIndex && 0 > parseInt( tabIndex, 10 ) ) {
+				return false;
+			}
+
+			return !! ( element.offsetWidth || element.offsetHeight || element.getClientRects().length );
+		};
+
+		self.getFocusableElements = function() {
+			return $popup.find( 'a[href], area[href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), iframe, object, embed, [contenteditable="true"], [tabindex], .elementor-swiper-button, .jet-listing-dynamic-link__link' ).filter( function() {
+				return self.isFocusableElement( this );
+			} );
+		};
+
+		self.ensureDialogLabel = function() {
+			let $heading = $popup.find( '.jet-popup__container-content :header:visible:first, .jet-popup__container-content [role="heading"]:visible:first' ).first(),
+				generatedId = popupId + '-title';
+
+			$popup.removeAttr( 'aria-labelledby' );
+
+			if ( $heading.length ) {
+				if ( ! $heading.attr( 'id' ) ) {
+					$heading.attr( 'id', generatedId );
+				}
+
+				$popup.attr( 'aria-labelledby', $heading.attr( 'id' ) );
+				$popup.removeAttr( 'aria-label' );
+			} else {
+				$popup.attr( 'aria-label', self.getPopupLabel() );
+			}
+		};
+
+		self.preparePopupAccessibility = function() {
+			let $closeButton = $( '.jet-popup__close-button', $popup ).first();
+
+			$popup.attr( {
+				'role': 'dialog',
+				'aria-modal': 'true',
+				'aria-hidden': isOpen ? 'false' : 'true',
+				'tabindex': '-1',
+			} );
+
+			$( '.jet-popup__overlay, .jet-popup__container-overlay', $popup ).attr( 'aria-hidden', 'true' );
+
+			if ( $closeButton.length ) {
+				$closeButton.attr( {
+					'aria-label': self.getCloseButtonLabel(),
+				} );
+
+				if ( ! JetPopupFrontend.isNativeInteractiveElement( $closeButton[0] ) && ! $closeButton.is( '[tabindex]' ) ) {
+					$closeButton.attr( 'tabindex', '0' );
+				}
+
+				$closeButton.find( 'svg, i' ).attr( {
+					'aria-hidden': 'true',
+					'focusable': 'false',
+				} );
+
+			}
+
+			$popup.find( '.elementor-swiper-button' ).each( function() {
+				let $button = $( this );
+
+				if ( ! $button.is( '[tabindex]' ) ) {
+					$button.attr( 'tabindex', '0' );
+				}
+
+				if ( ! $button.is( '[role]' ) ) {
+					$button.attr( 'role', 'button' );
+				}
+			} );
+
+			self.ensureDialogLabel();
+		};
+
+		self.storeFocusContext = function( $trigger ) {
+			let activeElement = document.activeElement;
+
+			if ( $trigger && $trigger.length ) {
+				$lastTrigger = $trigger.first();
+				focusedBeforeOpen = $lastTrigger[0];
+			} else {
+				$lastTrigger = $();
+				focusedBeforeOpen = activeElement && document.body !== activeElement ? activeElement : null;
+			}
+
+			if ( $lastTrigger.length ) {
+				$lastTrigger.attr( 'aria-expanded', 'true' );
+			}
+		};
+
+		self.focusDefaultElement = function() {
+			let $closeButton = $( '.jet-popup__close-button', $popup ).first(),
+				$focusable = self.getFocusableElements(),
+				$target = $closeButton.length ? $closeButton : $focusable.first();
+
+			if ( ! $target.length ) {
+				$target = $( '.jet-popup__container', $popup ).first();
+			}
+
+			if ( $target.length && $target[0].focus ) {
+				window.setTimeout( function() {
+					try {
+						$target[0].focus( { preventScroll: true } );
+					} catch ( error ) {
+						$target[0].focus();
+					}
+				}, 0 );
+			}
+		};
+
+		self.restoreFocus = function() {
+			if ( $lastTrigger.length ) {
+				$lastTrigger.attr( 'aria-expanded', 'false' );
+			}
+
+			if ( focusedBeforeOpen && document.contains( focusedBeforeOpen ) && focusedBeforeOpen.focus ) {
+				try {
+					focusedBeforeOpen.focus( { preventScroll: true } );
+				} catch ( error ) {
+					focusedBeforeOpen.focus();
+				}
+			}
+
+			focusedBeforeOpen = null;
+			$lastTrigger = $();
+		};
+
+		self.moveFocusByOffset = function( offset ) {
+			let $focusable = self.getFocusableElements(),
+				activeIndex = $focusable.index( document.activeElement );
+
+			if ( ! $focusable.length ) {
+				return;
+			}
+
+			if ( -1 === activeIndex ) {
+				activeIndex = 0;
+			} else {
+				activeIndex = ( activeIndex + offset + $focusable.length ) % $focusable.length;
+			}
+
+			if ( $focusable.eq( activeIndex )[0] && $focusable.eq( activeIndex )[0].focus ) {
+				$focusable.eq( activeIndex )[0].focus();
+			}
+		};
+
+		self.handlePopupTabKey = function( event ) {
+			let $focusable = self.getFocusableElements(),
+				$firstElement = $focusable.first(),
+				$lastElement = $focusable.last();
+
+			if ( ! $focusable.length ) {
+				event.preventDefault();
+				$popup.trigger( 'focus' );
+
+				return;
+			}
+
+			if ( event.shiftKey && document.activeElement === $firstElement[0] ) {
+				event.preventDefault();
+				$lastElement[0].focus();
+			} else if ( ! event.shiftKey && document.activeElement === $lastElement[0] ) {
+				event.preventDefault();
+				$firstElement[0].focus();
+			}
+		};
+
+		self.handlePopupKeydown = function( event ) {
+			let key = event.key || '',
+				$target = $( event.target ),
+				isTypingControl = $target.is( 'input, textarea, select, [contenteditable="true"]' );
+
+			if ( ! isOpen ) {
+				return;
+			}
+
+			if ( 'Tab' === key || 9 === event.keyCode ) {
+				self.handlePopupTabKey( event );
+
+				return;
+			}
+
+			if ( ! isTypingControl && ( 'ArrowDown' === key || 40 === event.keyCode ) ) {
+				event.preventDefault();
+				self.moveFocusByOffset( 1 );
+
+				return;
+			}
+
+			if ( ! isTypingControl && ( 'ArrowUp' === key || 38 === event.keyCode ) ) {
+				event.preventDefault();
+				self.moveFocusByOffset( -1 );
+
+				return;
+			}
+
+			if ( 'Escape' === key || 27 === event.keyCode ) {
+				event.preventDefault();
+				self.hidePopup( {
+					constantly: popupSettings['show-once'],
+					popupId: popupSettings['jet-popup-id']
+				} );
+			}
+		};
+
+		self.onPopupShown = function() {
+			isOpen = true;
+			$popup.attr( 'aria-hidden', 'false' );
+			self.preparePopupAccessibility();
+			self.focusDefaultElement();
+		};
+
+		self.onPopupHidden = function() {
+			isOpen = false;
+			$popup.attr( 'aria-hidden', 'true' );
+			self.restoreFocus();
+		};
 
 		self.init = function() {
 			var popupAvailable = self.popupAvailableCheck();
@@ -460,6 +759,8 @@
 			self.initOpenEvent();
 
 			self.initCloseEvent();
+			self.preparePopupAccessibility();
+			$popup.on( 'keydown.jetPopupA11y', self.handlePopupKeydown );
 
 			$window.trigger( 'jet-popup/init/after', {
 				self: self,
@@ -990,6 +1291,8 @@
 				return false;
 			}
 
+			self.storeFocusContext( $trigger );
+
 			animeOverlay = anime( animeOverlaySettings );
 
 			$popup.toggleClass( 'jet-popup--hide-state jet-popup--show-state' );
@@ -1031,9 +1334,9 @@
 						},
 						complete: function( anime ) {
 							isAnimation = false;
-							isOpen      = true;
 
 							self.autoClosePopup();
+							self.onPopupShown();
 
 							$window.trigger( 'jet-popup/show-event/after-show', {
 								self: self,
@@ -1239,7 +1542,6 @@
 						},
 						complete: function( anime ) {
 							isAnimation = false;
-							isOpen = false;
 							$popup.toggleClass( 'jet-popup--show-state jet-popup--hide-state' );
 
 							if ( popupSettings['use-ajax'] && popupSettings['force-ajax'] ) {
@@ -1249,6 +1551,9 @@
 							if ( popupSettings['prevent-scrolling'] && !$( '.jet-popup--show-state' )[0] ) {
 								$( 'body' ).removeClass( 'jet-popup-prevent-scroll' );
 							}
+
+							self.onPopupHidden();
+
 							// After Popup Hide Action
 							$window.trigger( 'jet-popup/hide-event/after-hide', {
 								self: self,
