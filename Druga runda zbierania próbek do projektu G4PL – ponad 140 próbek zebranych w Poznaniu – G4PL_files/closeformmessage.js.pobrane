@@ -1,0 +1,3 @@
+jQuery(document).ready(function() {
+   jQuery(".jet-form-builder-message").click(function () { jQuery(this).fadeOut(500); });
+});
