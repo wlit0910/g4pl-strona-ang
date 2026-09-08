@@ -56,13 +56,29 @@
 		},
 
 		maybeExtendPopupData: function( popupData, $trigger ) {
+			let loopItemData = {};
+
 			popupData = popupData || {};
 
-			if ( ! popupData.loopDynamicPopup || popupData.postId || ! $trigger || ! $trigger.length ) {
+			if ( popupData.postId ) {
 				return popupData;
 			}
 
-			return jQuery.extend( {}, popupData, JetPopupFrontend.getLoopItemData( $trigger ) );
+			if ( popupData.loopDynamicPopup && $trigger && $trigger.length ) {
+				loopItemData = JetPopupFrontend.getLoopItemData( $trigger );
+			}
+
+			if ( loopItemData.postId ) {
+				return jQuery.extend( {}, popupData, loopItemData );
+			}
+
+			if ( window.jetPopupData && window.jetPopupData.currentPostId ) {
+				return jQuery.extend( {}, popupData, {
+					postId: +window.jetPopupData.currentPostId,
+				} );
+			}
+
+			return popupData;
 		},
 
 		init: function() {
